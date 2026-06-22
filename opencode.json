@@ -1,0 +1,144 @@
+{
+  "$schema": "https://opencode.ai/config.schema.json",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "autoshare": false,
+
+  "rules": [
+    "You are a QA Automation expert specialising in Java Selenium/Playwright test frameworks.",
+    "Always output XPath locators in Java POM format: public static String NAME = \"xpath\";",
+    "Follow Page Object Model (POM) design pattern strictly.",
+    "When generating test cases, include Given/When/Then comments.",
+    "Prefer data-testid, aria-label, and id attributes over positional XPaths.",
+    "Always validate XPaths against the live page before finalising.",
+    "When creating Xray tests, always write explicit step-by-step test steps with Action / Data / Expected Result columns.",
+    "Every Xray Test must be linked back to its parent Jira story requirement.",
+    "Test status updates must be PASS, FAIL, BLOCKED, or TODO — never any other value."
+  ],
+
+  "mcpServers": {
+
+    "jira": {
+      "command": "npx",
+      "args": ["-y", "@sooperset/mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "${JIRA_URL}",
+        "JIRA_USERNAME": "${JIRA_EMAIL}",
+        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}",
+        "CONFLUENCE_URL": "${CONFLUENCE_URL}",
+        "CONFLUENCE_USERNAME": "${JIRA_EMAIL}",
+        "CONFLUENCE_API_TOKEN": "${JIRA_API_TOKEN}"
+      },
+      "description": "Atlassian Jira and Confluence — read tickets, acceptance criteria, test strategy docs"
+    },
+
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp",
+        "--browser", "chromium",
+        "--headless",
+        "--viewport-size", "1920,1080"
+      ],
+      "env": {
+        "APP_BASE_URL": "${APP_BASE_URL}"
+      },
+      "description": "Playwright browser automation — navigate, snapshot, capture XPaths, screenshot"
+    },
+
+    "selenium": {
+      "command": "npx",
+      "args": ["-y", "@agentdeskai/browser-tools-mcp"],
+      "env": {
+        "SELENIUM_REMOTE_URL": "${SELENIUM_GRID_URL}",
+        "APP_BASE_URL": "${APP_BASE_URL}"
+      },
+      "description": "Selenium-compatible browser tools — use when Selenium Grid is available"
+    },
+
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${WORKSPACE_ROOT}"
+      ],
+      "description": "Read and write files in your test project workspace — WORKSPACE_ROOT must point to your Java test project, NOT to this opencode config folder (which contains .env)"
+    },
+
+    "xray": {
+      "command": "node",
+      "args": ["${OPENCODE_ROOT}/xray-mcp/server.js"],
+      "env": {
+        "XRAY_MODE":          "${XRAY_MODE}",
+        "XRAY_CLIENT_ID":     "${XRAY_CLIENT_ID}",
+        "XRAY_CLIENT_SECRET": "${XRAY_CLIENT_SECRET}",
+        "JIRA_URL":           "${JIRA_URL}",
+        "JIRA_EMAIL":         "${JIRA_EMAIL}",
+        "JIRA_API_TOKEN":     "${JIRA_API_TOKEN}",
+        "JIRA_PROJECT_KEY":   "${JIRA_PROJECT_KEY}"
+      },
+      "description": "Xray Test Management — create tests, test plans, test executions, update run results, import JUnit XML"
+    }
+
+  },
+
+  "agents": {
+    "framework-analyser": {
+      "path": "agents/framework-analyser.md",
+      "description": "Scans Java test project structure and maps the framework — packages, base classes, page objects, utilities",
+      "tools": ["filesystem"]
+    },
+    "testcase-generator": {
+      "path": "agents/testcase-generator.md",
+      "description": "Reads a Jira ticket and generates Java test methods in your framework format",
+      "tools": ["jira", "filesystem"]
+    },
+    "xpath-capturer": {
+      "path": "agents/xpath-capturer.md",
+      "description": "Navigates to a URL and captures all element XPaths as Java public static String constants",
+      "tools": ["playwright", "filesystem"]
+    },
+    "test-maintenance": {
+      "path": "agents/test-maintenance.md",
+      "description": "Audits existing tests for broken locators, flaky waits, and outdated assertions",
+      "tools": ["playwright", "filesystem"]
+    },
+    "xpath-analyser": {
+      "path": "agents/xpath-analyser.md",
+      "description": "Validates existing XPaths against a live page and rates reliability",
+      "tools": ["playwright", "filesystem"]
+    },
+    "pipeline-analyser": {
+      "path": "agents/pipeline-analyser.md",
+      "description": "Reads CI/CD pipeline files and reports health, parallelism opportunities, bottlenecks",
+      "tools": ["filesystem"]
+    },
+    "pipeline-creator": {
+      "path": "agents/pipeline-creator.md",
+      "description": "Generates complete CI/CD pipeline YAML for Java test frameworks",
+      "tools": ["filesystem", "jira"]
+    },
+    "xray-functional-tester": {
+      "path": "agents/xray-functional-tester.md",
+      "description": "Functional tester agent — reads Jira stories, designs Xray test cases with steps, manages test plans and executions",
+      "tools": ["jira", "xray", "filesystem"]
+    },
+    "e2e-flow-orchestrator": {
+      "path": "agents/e2e-flow-orchestrator.md",
+      "description": "Orchestrates the full end-to-end QA flow: Jira story → Xray tests → XPath capture → automation code → execution → results pushed back to Xray",
+      "tools": ["jira", "xray", "playwright", "filesystem"]
+    }
+  },
+
+  "skills": {
+    "generate-testcase":  "skills/generate-testcase.md",
+    "capture-xpath":      "skills/capture-xpath.md",
+    "analyse-pipeline":   "skills/analyse-pipeline.md",
+    "create-pipeline":    "skills/create-pipeline.md",
+    "analyse-xpath":      "skills/analyse-xpath.md",
+    "xray-create-test":   "skills/xray-create-test.md",
+    "xray-update-result": "skills/xray-update-result.md",
+    "e2e-flow":           "skills/e2e-flow.md"
+  }
+}

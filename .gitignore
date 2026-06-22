@@ -1,0 +1,29 @@
+# ── Secrets — NEVER commit these ─────────────────────────────────────────────
+.env
+*.env
+.env.*
+!.env.template
+
+# ── Xray MCP runtime ─────────────────────────────────────────────────────────
+xray-mcp/node_modules/
+xray-mcp/package-lock.json
+
+# ── OpenCode session state ────────────────────────────────────────────────────
+.opencode/e2e-state-*.json
+.opencode/session-*.json
+
+# ── OS / Editor noise ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/settings.json
+
+# ── Build / Test artefacts (from your Java project) ──────────────────────────
+target/
+*.class
+*.jar
+allure-results/
+allure-report/
+screenshots/
